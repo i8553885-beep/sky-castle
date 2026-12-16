@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.i8553885_beep.skycastle",
+        "sha256_cert_fingerprints": ["14:B8:9D:60:89:F7:00:7B:FD:66:9D:93:D1:54:E5:CF:C1:0A:28:83:22:2B:2C:68:06:D1:D9:60:95:87:26:6E"]
+      }
+    }]
