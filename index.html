@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><title>Небесный замок Онлайн — Этаж 1</title>
+<html lang="ru"><head><link rel="manifest" href="manifest.webmanifest"><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+<chat charset="utf-8"><title>Небесный замок Онлайн — Этаж 1</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1a2b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Мобильная 3D экшен-RPG с шахтами, ковкой, алхимией и аккаунтами, в духе Sword Art Online: парящий этаж с Городом Начала, Толбаной, башней Лабиринта и боссом, комбо из четырёх ударов, экран загрузки Link Start, меню с картой, навыками и рейтингом игроков.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -86,7 +88,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 .nmb{margin:12px auto;background:#38c9de;color:#fff;text-align:center;padding:4px;font-size:15px;letter-spacing:.1em}
   .tap{margin-top:34px;color:#4a5560;font-size:18px;letter-spacing:.18em;animation:bl 1.4s ease-in-out infinite}@keyframes bl{50%{opacity:.35}}
 #wl{font-family:Impact,"Arial Black","Arial Narrow",sans-serif;color:#151515;text-align:center;font-size:clamp(26px,8vw,46px);letter-spacing:.12em;line-height:1.35;transform:scaleX(.82);padding:0 6vw;animation:pop .6s ease-out}
-</style></head><body>
+</style></getElementById><body>
 <canvas id="c"></canvas><canvas id="o" style="pointer-events:none"></canvas>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -479,7 +481,19 @@ async function serverLogin(u){let sess=null;try{sess=JSON.parse(LS.get('sao_sb_s
    let src=rem;if(loc&&tsOf(loc)>((rem&&rem.ts)||0))src=JSON.parse(loc);
    P=Object.assign(PD(),src||{},RST);P.acc=acc;P.nm=(src&&src.nm)||nick||(sess&&sess.em||'Игрок').split('@')[0].slice(0,12)||'Игрок';fixP();recalc();Q.length=NQ;if(P.bt&&P.q>=NQ)Q[NQ]=P.bt;save();sbSync(true);return}
   catch(e){if(act=='q'){sess=null;LS.del('sao_sb_sess')}else{const x=$('lerr');if(x)x.textContent=String(e&&e.message||e)}}}}
-function sbCfgScreen(u){u.innerHTML='<div class="bp" style="width:min(88vw,370px)"><div class="bt">Сервер_::</div><div class="fl">:Project URL (https://xxxx.supabase.co)</div><input id="cfu" value="'+esc(SBX.url)+'" autocapitalize="off"><div class="fl">:anon public key</div><input id="cfk" value="'+esc(SBX.key)+'" autocapitalize="off"><div class="er" style="color:#d6f1ff">Ключ anon публичный, это безопасно. Оставь пустым, чтобы отключить сервер.</div><button class="yn" id="cfs">СОХРАНИТЬ</button><button class="yn" id="cfb" style="background:#5aa6c8">НАЗАД</button></div>';
+async function sbCheck(url,key){const out=[],U=url.replace(/\/+$/,''),H={apikey:key};if(key.indexOf('sb_')!=0)H.Authorization='Bearer '+key;
+ const f=async p=>{try{const r=await fetch(U+p,{headers:H});let j=null;try{j=await r.json()}catch(e){}return{s:r.status,j}}catch(e){return{s:0,j:{message:String(e&&e.message||e)}}}};
+ const a=await f('/auth/v1/settings');
+ if(a.s==0)return[['Связь с сервером','нет ответа. Проверь адрес проекта (https://….supabase.co) и интернет.',0]];
+ if(a.s>=400)return[['Адрес или ключ','сервер ответил кодом '+a.s+'. Скопируй Project URL и публичный ключ заново.',0]];
+ out.push(['Адрес и ключ','подходят',1]);
+ const ac=!!(a.j&&a.j.mailer_autoconfirm);out.push(['Вход без подтверждения почты',ac?'подтверждение отключено — верно':'подтверждение почты включено. Открой Authentication → Sign In / Providers → Email и выключи «Confirm email».',ac?1:0]);
+ const t=await f('/rest/v1/saves?select=user_id&limit=1'),tok=t.s==200||(t.j&&t.j.code=='42501');
+ out.push(['Таблица saves',tok?'найдена':(t.j&&(t.j.code=='PGRST205'||t.s==404)?'не найдена. Запусти SQL из файла supabase_setup.sql (SQL Editor → Run).':'ошибка '+t.s+': '+((t.j&&(t.j.message||t.j.hint))||'')),tok?1:0]);
+ const b=await f('/rest/v1/board?select=nick&limit=1');out.push(['Рейтинг (board)',b.s==200?'найден':'не найден. Запусти SQL ещё раз (весь файл целиком).',b.s==200?1:0]);
+ return out}
+function sbCfgScreen(u){u.innerHTML='<div class="bp" style="width:min(88vw,370px)"><div class="bt">Сервер_::</div><div class="fl">:Project URL (https://xxxx.supabase.co)</div><input id="cfu" value="'+esc(SBX.url)+'" autocapitalize="off"><div class="fl">:anon public key</div><input id="cfk" value="'+esc(SBX.key)+'" autocapitalize="off"><div class="er" style="color:#d6f1ff">Ключ anon публичный, это безопасно. Оставь пустым, чтобы отключить сервер.</div><div id="cfr" style="font-size:12px;line-height:1.5;margin-top:8px"></div><button class="yn" id="cfc" style="background:#2fb36a">ПРОВЕРИТЬ</button><button class="yn" id="cfs">СОХРАНИТЬ</button><button class="yn" id="cfb" style="background:#5aa6c8">НАЗАД</button></div>';
+ $('cfc').addEventListener('click',async()=>{const a=$('cfu').value.trim(),b=$('cfk').value.trim(),r=$('cfr');if(!a||!b){r.textContent='Введи URL и ключ';return}r.textContent='Проверяю…';const res=await sbCheck(a,b);r.innerHTML=res.map(x=>'<div style="color:'+(x[2]?'#b8ffc6':'#ffd0d0')+'">'+(x[2]?'✓ ':'✗ ')+esc(x[0])+': '+esc(x[1])+'</div>').join('')});
  return Promise.race([wc('cfs').then(()=>{const a=$('cfu').value.trim(),b=$('cfk').value.trim();if(a&&b)LS.set('sao_sb_cfg',JSON.stringify({url:a,key:b}));else LS.del('sao_sb_cfg');LS.del('sao_sb_sess');location.reload()}),wc('cfb')])}
 
 let lt=performance.now();
@@ -674,4 +688,4 @@ async function intro(quick){const ls=$('ls'),u=$('lu');ls.style.display='block';
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;fpsv=fpsv*.92+(1/Math.max(.001,dt))*.08;if(started&&!paused&&$('dlg').style.display!='block')update(dt);draw();if(ADM.dbg)dbgDraw();if(started)hud();requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSync(true)}});addEventListener('pagehide',()=>{save()});
 requestAnimationFrame(loop);init3d();intro();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&typeof claude==='undefined')navigator.serviceWorker.register('sw.js').catch(function(){})</script></body></html>
